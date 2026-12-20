@@ -430,7 +430,7 @@ const M={
  fun:'Fully off work. Series, gaming, friends, family. Guilt-free is the point: it keeps the rest of the routine sustainable.',
  read:'Paper or e-ink, warm light, phone charging across the room. Ten pages counts.',
  plan:'Write three things. Do the hardest one first at work. Everything else is a bonus.',
- mob:'Your YouTube stretch routine or a short yoga flow both count. Hips, hamstrings, chest and upper back, about 45 seconds each, slow and easy. This is not a workout: the dumbbells are Tuesday and Friday.'
+ winter:'Night before: hoodie and socks under the blanket, kettle filled, phone charging across the room so the alarm makes you get up. Morning: light on first, hot drink second, bed made third.', mob:'Your YouTube stretch routine or a short yoga flow both count. Hips, hamstrings, chest and upper back, about 45 seconds each, slow and easy. This is not a workout: the dumbbells are Tuesday and Friday.'
 };
 
 function planDay(date){
@@ -440,21 +440,33 @@ function planDay(date){
   const wc=(id,t,f)=>t; // water is now one tick at the top of Today
   let kind='work',label='Workday',sleepAt=1380;
 
+  const winter=state.settings.winter!==false;
+  if(dow<=4&&winter){
+    // Winter morning: small on purpose. Stretch moves to the evening, learning to Friday.
+    let c=450;
+    c=add('wake',c,10,'wake','Up at 7:30: light on, hot drink','Dress under the blanket, brightest light on, kettle on. Make the bed so going back is not an option.',{core:1,more:M.winter});
+    c=add('skinAM',c,20,'skin','Warm shower + morning skin','Cleanse, moisturize, sunscreen. The warm shower is what wakes you up.',{core:1,more:M.skinAM});
+    c=add('breakfast',c,25,'food','Breakfast at the table','Eggs, areesh, yogurt or ful. At the table, not back in bed.',{core:1,more:M.breakfast});
+    c=add('plan',c,5,'learn','Pick your top 3 for the day','Three things, written down.',{more:M.plan});
+    add('leave',c,Math.max(5,540-c),'home','Bag check, out the door by 9:00','Bottle filled, charger, keys.');
+  }
   if(dow<=4){
     let c=420;
-    if(false){
+    if(winter){}else if(false){
       c=add('wake',c,5,'wake','Wake up + a glass of water','500 ml before anything else. Curtains open: daylight sets your body clock.',{core:1});
       c=add('move',c,W.min,'move','Easy run, '+W.min+' min','Conversation pace, under your easy heart-rate cap from the workout app. Walk if it climbs.',{sh:'Easy run '+W.min,more:'This is the midweek easy run from your workout plan. Log it in the workout app after.'});
     }else{
       c=add('wake',c,10,'wake','Wake up + a glass of water','500 ml before anything else. Curtains open: daylight sets your body clock.',{core:1});
       c=add('move',c,10,'move','10-minute stretch','Your YouTube stretches or yoga. Loosen up before a long day out.',{sh:'Mobility 10',more:M.mob});
     }
+    if(!winter){
     c=add('skinAM',c,15,'skin','Shower + morning skin','Cleanse, moisturize, sunscreen. Sunscreen is the step that counts.',{core:1,more:M.skinAM});
     c=add('breakfast',c,25,'food','Breakfast with protein','Eggs, yogurt, labneh or ful. Protein now means fewer cravings tonight.',{core:1,more:M.breakfast});
     c=add('plan',c,5,'learn','Pick your top 3 for the day','Three things, written down.',{more:M.plan});
     const ld=Math.max(10,520-c);
     c=add('learn',c,ld,'learn','Learn time, '+ld+' min','One lesson, chapter or episode while your brain is fresh.',{more:M.learn});
     add('leave',c,Math.max(5,540-c),'home','Bag check, out the door by 9:00','Bottle filled, lunch or snack packed, charger.');
+    }
     add('work',540,660,'work','Out for work, 9:00 to 20:00','Keep the bottle on your desk. Meals, water and a walk are below.',{info:1});
     wc('w1',660,.4);
     add('lunch',840,30,'food','Lunch: a real meal','Protein + veg + a fist of carbs. This is what fixes late-night overeating.',{core:1,more:M.lunch});
@@ -474,13 +486,14 @@ function planDay(date){
       e=add('fun',e,30,'fun','Bonus: fun time, 30 min','Off work, guilt-free.',{more:M.fun,bonus:1});
     }else{
       e=add('arrive',e,20,'home','Home: shower + unwind','Water, change, ten minutes without your phone.');
+      if(winter)e=add('move',e,10,'move','10-minute stretch','Your YouTube stretches or yoga. Easier now that you are warm.',{sh:'Stretch 10',more:M.mob});
       e=add('dinner',e,35,'food','Dinner: protein first, medium size','Air-fryer meal, done by about 21:00.',{core:1,more:M.dinnerFree});
       e=add('dev',e,60,'dev','Bonus: development, 60 min','Nice to have, not required. Even 20 minutes counts.',{more:M.dev,bonus:1});
       e=add('fun',e,40,'fun','Bonus: fun time, 40 min','Off work, guilt-free.',{more:M.fun,bonus:1});
     }
     e=add('skinPM',e,5,'skin','Night skin: cleanse + moisturize','Wash off sunscreen and city dirt.',{core:1,more:M.skinPM});
     add('read',e,Math.max(5,1380-e),'read','Bonus: read in bed, '+Math.max(5,1380-e)+' min','Paper book, dim light, phone across the room.',{more:M.read,bonus:1});
-    add('sleep',1380,0,'sleep','Lights out at 23:00','Eight hours until your 7:00 alarm.',{core:1});
+    add('sleep',1380,0,'sleep','Lights out at 23:00',winter?'Phone charging outside the bed. Eight and a half hours until 7:30.':'Eight hours until your 7:00 alarm.',{core:1});
   }else if(dow===5){
     kind='off';label='Day off';sleepAt=1410;
     add('wake',480,10,'wake','Wake up + a glass of water','Keep it within an hour of your workday alarm.',{core:1});
@@ -728,7 +741,7 @@ function vWeek(){
     ['Phone leaves the bed at 22:35','Charge it across the room. Reading takes its place.'],
     ['Set up tomorrow tonight','Water bottle filled, lunch decided, clothes out. Morning discipline is mostly night preparation.']
   ].map(r=>'<li><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></li>').join('');
-  const settings='<section class="sec"><h2>Settings</h2><div class="form"><div class="field"><label for="s_w">Weight, kg</label><input id="s_w" type="number" inputmode="decimal" min="30" max="250" placeholder="optional" value="'+(s.weight||'')+'"></div><div class="field"><label for="s_h">Height, cm</label><input id="s_h" type="number" inputmode="decimal" min="100" max="250" placeholder="optional" value="'+(s.height||'')+'"></div><div class="field"><label for="s_wl">Water goal, litres</label><input id="s_wl" type="number" inputmode="decimal" step="0.25" min="1" max="6" placeholder="auto: '+(g/1000)+'" value="'+(s.waterL||'')+'"></div><div class="field"><label for="s_st">Workout start date</label><input id="s_st" type="date" value="'+esc(s.wkStart)+'"></div><div class="field full"><button class="btn" data-act="saveSettings">Save settings</button></div></div>'+bmiNote()+'<p class="note">Use the same start date as your workout app. It decides when the Wednesday easy run begins (week 5) and when Sunday adds the core circuit (week 9). '+(W.n<1?'Your plan has not started yet.':'You are in week '+W.w+' of 12.')+'</p><p style="margin-top:14px"><button class="btn ghost sm" data-act="clearToday">Clear today’s ticks</button></p><details class="acc" style="margin-top:14px"><summary>Backup and restore</summary><div class="bd2"><p class="sub">Your data lives on this phone. Copy a backup into Notes or Messages, or paste one here to restore it.</p><textarea id="bk" rows="4" aria-label="Backup text" style="margin-top:10px"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-act="bkCopy">Copy backup</button><button class="btn sm ghost" data-act="bkRestore">Restore from box</button></div></div></details><p class="sync" id="sync" style="margin-top:10px"></p></section>';
+  const settings='<section class="sec"><h2>Settings</h2><div class="form"><div class="field"><label for="s_w">Weight, kg</label><input id="s_w" type="number" inputmode="decimal" min="30" max="250" placeholder="optional" value="'+(s.weight||'')+'"></div><div class="field"><label for="s_h">Height, cm</label><input id="s_h" type="number" inputmode="decimal" min="100" max="250" placeholder="optional" value="'+(s.height||'')+'"></div><div class="field"><label for="s_wl">Water goal, litres</label><input id="s_wl" type="number" inputmode="decimal" step="0.25" min="1" max="6" placeholder="auto: '+(g/1000)+'" value="'+(s.waterL||'')+'"></div><div class="field"><label for="s_st">Workout start date</label><input id="s_st" type="date" value="'+esc(s.wkStart)+'"></div><div class="field full"><label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="s_win" type="checkbox" style="width:22px;height:22px" '+(s.winter!==false?'checked':'')+'> Winter mornings: up at 7:30, small morning, stretch after work, learning on Friday</label></div><div class="field full"><button class="btn" data-act="saveSettings">Save settings</button></div></div>'+bmiNote()+'<p class="note">Use the same start date as your workout app. It decides when the Wednesday easy run begins (week 5) and when Sunday adds the core circuit (week 9). '+(W.n<1?'Your plan has not started yet.':'You are in week '+W.w+' of 12.')+'</p><p style="margin-top:14px"><button class="btn ghost sm" data-act="clearToday">Clear today’s ticks</button></p><details class="acc" style="margin-top:14px"><summary>Backup and restore</summary><div class="bd2"><p class="sub">Your data lives on this phone. Copy a backup into Notes or Messages, or paste one here to restore it.</p><textarea id="bk" rows="4" aria-label="Backup text" style="margin-top:10px"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-act="bkCopy">Copy backup</button><button class="btn sm ghost" data-act="bkRestore">Restore from box</button></div></div></details><p class="sync" id="sync" style="margin-top:10px"></p></section>';
   return head('This week and beyond','Week')
    +'<section class="panel lift" style="padding:16px">'+stats+chartDays()+'</section>'
    +'<section class="sec"><h2>Your week at a glance</h2><div class="tw"><table><thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Grow</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Sunday to Thursday are workdays. Friday is prep and rest, Saturday is your club run. Strength follows Base Build: A on Tuesday, B on Friday, and the easy run on Wednesday after work. “Grow” is learn plus development time.</p></section>'
@@ -778,6 +791,7 @@ document.addEventListener('click',e=>{
     const w=parseFloat($('#s_w').value),h=parseFloat($('#s_h').value),wl=parseFloat($('#s_wl').value),st=$('#s_st').value;
     state.settings.weight=w>0?w:null;state.settings.height=(h>=100&&h<=250)?h:null;state.settings.waterL=wl>0?wl:null;
     if(st)state.settings.wkStart=st;
+    const wn=document.getElementById('s_win');if(wn)state.settings.winter=wn.checked;
     persist();render();toast('Settings saved');
   }
   else if(a==='bkCopy'){
