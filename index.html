@@ -251,6 +251,14 @@ html{background:var(--bg)}
 body{padding-top:env(safe-area-inset-top,0px);-webkit-user-select:none;user-select:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* v2 additions */
+.wknav{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.wklbl{flex:1;text-align:center;font:600 14.5px/1.25 var(--body)}
+.wklbl small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.iconbtn{appearance:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 20px/1 var(--body);display:grid;place-items:center;cursor:pointer}
+.blk.bonus{opacity:.78}
+.water .btn{background:var(--water);color:#fff}
+.water .btn.wdone{background:var(--green);color:var(--on-green)}
 </style>
 </head>
 <body>
@@ -382,8 +390,16 @@ function ensureDay(d){
 /* ========== plan ========== */
 const SAT_MIN=[35,42,45,30,44,48,52,35,60,65,70,35];
 const WED_MIN=[0,0,0,0,25,30,30,20,30,35,35,25];
+const B2START='2026-12-21',W2WED=[25,30,30,25,35,35,40,25];
 function workoutFor(date){
   const dow=pdate(date).getDay();
+  const b2=mondayOf(state.settings.b2||B2START);
+  if(date>=b2){
+    const n=Math.floor(diffDays(mondayOf(date),b2)/7)+1,wi=n<=8?n-1:4+((n-9)%3);
+    let kind='rest',min=0;
+    if(dow===2)kind='A';else if(dow===5)kind='B';else if(dow===3){kind='easy';min=W2WED[wi]}else if(dow===6){kind='long';min=60}
+    return {dow,n,w:n,ph:4,kind,min,b2:1};
+  }
   const n=Math.floor(diffDays(mondayOf(date),mondayOf(state.settings.wkStart))/7)+1;
   const w=Math.min(Math.max(n,1),12),ph=w<=4?1:w<=8?2:3;
   let kind='rest',min=0;
@@ -397,8 +413,7 @@ function workoutFor(date){
 function waterGoal(){
   const s=state.settings;
   if(+s.waterL>0)return Math.max(1000,Math.round(+s.waterL*1000/250)*250);
-  if(+s.weight>0)return Math.min(4000,Math.max(2000,Math.round(+s.weight*35/250)*250));
-  return 2500;
+  return 2000;
 }
 const proteinGoal=()=>+state.settings.weight>0?Math.round(+state.settings.weight*1.6):null;
 
@@ -422,7 +437,7 @@ function planDay(date){
   const W=workoutFor(date),dow=W.dow,g=waterGoal(),B=[];
   const add=(id,t,dur,ty,title,det,o)=>{B.push(Object.assign({id,t,dur,ty,title,det},o||{}));return t+dur};
   const cp=f=>Math.max(250,Math.round(g*f/250)*250);
-  const wc=(id,t,f)=>{const v=cp(f);return add(id,t,0,'water','Water check: '+fmtL(v)+' by now','Sip steadily. Behind? Drink a glass and carry on.',{auto:1,wcp:v,core:1,sh:''})};
+  const wc=(id,t,f)=>t; // water is now one tick at the top of Today
   let kind='work',label='Workday',sleepAt=1380;
 
   if(dow<=4){
@@ -455,22 +470,22 @@ function planDay(date){
       e=add('workout',e,W.kind==='C'?25:40,'move',nm,dd,{sh:W.kind==='C'?'Core C 25':'Strength '+W.kind+' 40'});
       e=add('shower',e,10,'home','Shower + cool down','Drink 500 ml.',{info:1});
       e=add('dinner',e,30,'food','Dinner: protein + carbs','Post-workout meal, moderate size.',{core:1,more:M.dinnerWk});
-      const dv=W.kind==='C'?45:30;
-      e=add('dev',e,dv,'dev','Development time, '+dv+' min','Skills or your side project. One clear goal.',{more:M.dev});
-      e=add('fun',e,30,'fun','Fun time, 30 min','Off work, guilt-free.',{core:1,more:M.fun});
+      e=add('dev',e,30,'dev','Bonus: development, 30 min','Only if you have energy. Training was tonight\u2019s main event.',{more:M.dev,bonus:1});
+      e=add('fun',e,30,'fun','Bonus: fun time, 30 min','Off work, guilt-free.',{more:M.fun,bonus:1});
     }else{
       e=add('arrive',e,20,'home','Home: shower + unwind','Water, change, ten minutes without your phone.');
       e=add('dinner',e,35,'food','Dinner: protein first, medium size','Air-fryer meal, done by about 21:00.',{core:1,more:M.dinnerFree});
-      e=add('dev',e,60,'dev','Development time, 60 min','Skills or your side project. One clear goal.',{more:M.dev});
-      e=add('fun',e,40,'fun','Fun time, 40 min','Off work, guilt-free.',{core:1,more:M.fun});
+      e=add('dev',e,60,'dev','Bonus: development, 60 min','Nice to have, not required. Even 20 minutes counts.',{more:M.dev,bonus:1});
+      e=add('fun',e,40,'fun','Bonus: fun time, 40 min','Off work, guilt-free.',{more:M.fun,bonus:1});
     }
     e=add('skinPM',e,5,'skin','Night skin: cleanse + moisturize','Wash off sunscreen and city dirt.',{core:1,more:M.skinPM});
-    add('read',e,Math.max(5,1380-e),'read','Read in bed, '+Math.max(5,1380-e)+' min','Paper book, dim light, phone across the room.',{more:M.read});
+    add('read',e,Math.max(5,1380-e),'read','Bonus: read in bed, '+Math.max(5,1380-e)+' min','Paper book, dim light, phone across the room.',{more:M.read,bonus:1});
     add('sleep',1380,0,'sleep','Lights out at 23:00','Eight hours until your 7:00 alarm.',{core:1});
   }else if(dow===5){
     kind='off';label='Day off';sleepAt=1410;
     add('wake',480,10,'wake','Wake up + a glass of water','Keep it within an hour of your workday alarm.',{core:1});
-    add('move',490,30,'walk','Easy walk, 30 min','Recovery after Thursday’s strength. Sunlight if you can.',{sh:'Walk 30',more:'20 to 30 minutes at an easy pace counts as your rest-day movement.'});
+    add('move',490,30,'walk','Easy walk, 30 min','Easy movement and some sunlight.',{sh:'Walk 30',more:'20 to 30 minutes at an easy pace counts as your rest-day movement.'});
+    if(W.kind==='B')add('workout',1050,40,'move','Strength B, about 40 min','Split squat, shoulder press, hip thrust, pull-up, calf, dead bug. Open Base Build for today\u2019s sets.',{sh:'Strength B 40'});
     add('skinAM',520,15,'skin','Shower + morning skin','Cleanse, moisturize, sunscreen.',{core:1,more:M.skinAM});
     add('breakfast',540,30,'food','Breakfast with protein','Slow breakfast, no rush.',{core:1,more:M.breakfast});
     add('learn',570,60,'learn','Learn time, 60 min','A course, a book or a talk.',{more:M.learn});
@@ -492,7 +507,7 @@ function planDay(date){
     c=add('wake',c,10,'wake','Wake up + a glass of water','Same rhythm as the week, one hour later at most.',{core:1});
     c=add('prerun',c,35,'food','Light pre-run snack','Banana or dates and water, 30 to 45 minutes before running.');
     const rm=W.min;
-    c=add('move',c,rm,'move','Club long run, about '+rm+' min','Easy effort, run/walk as planned in your workout app.',{sh:'Club run '+rm,more:'Move this block to your club’s real start time. Walk when your heart rate passes your easy cap.'});
+    c=add('move',c,rm,'move',W.b2?'Club run':'Club long run, about '+rm+' min',W.b2?'Your one hard run of the week. Log it in Base Build after.':'Easy effort, run/walk as planned in your workout app.',{sh:'Club run '+rm,more:'Move this block to your club’s real start time. Walk when your heart rate passes your easy cap.'});
     c=add('skinAM',c,15,'skin','Shower + morning skin','Cleanse, moisturize, sunscreen.',{core:1,more:M.skinAM});
     c=add('breakfast',c,30,'food','Recovery breakfast','Protein + carbs: eggs and ful, or yogurt with oats and fruit.',{core:1,more:M.breakfast});
     add('dev',c,60,'dev','Development time, 60 min','Optional deep-work block.',{more:M.dev});
@@ -514,10 +529,10 @@ function planDay(date){
 const isDone=(b,st)=>b.auto?(st.water||0)>=b.wcp:!!(st.done&&st.done[b.id]);
 const shown=(P,st)=>P.blocks.filter(b=>!st.min||b.core||b.info);
 function dayScore(date){
-  const P=planDay(date),st=dayOf(date),list=shown(P,st).filter(b=>!b.info);
-  if(!list.length)return {done:0,total:0,pct:0};
-  const done=list.filter(b=>isDone(b,st)).length;
-  return {done,total:list.length,pct:Math.round(done/list.length*100)};
+  const P=planDay(date),st=dayOf(date),list=shown(P,st).filter(b=>!b.info&&!b.bonus);
+  const water=(st.water||0)>=waterGoal()?1:0;
+  const done=list.filter(b=>isDone(b,st)).length+water,total=list.length+1;
+  return {done,total,pct:Math.round(done/total*100)};
 }
 function sleepHours(sl){
   if(!sl||!sl.bed||!sl.wake)return null;
@@ -555,8 +570,9 @@ function blockRow(b,st,vd,curId){
   if(b.dur>0&&!b.info)meta.push('<span class="dur">'+fmtDurMin(b.dur)+'</span>');
   meta.push('<span class="chip '+({body:'green',food:'orange',mind:'blue',rest:'violet'}[t[1]])+'">'+CATL[t[1]]+'</span>');
   if(b.id===curId)meta.unshift('<span class="chip green">Now</span>');
+  if(b.bonus)meta.unshift('<span class="chip">Bonus</span>');
   if(b.more)meta.push('<button class="btn link" data-act="exp" data-key="'+vd+b.id+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'Hide tips':'Tips')+'</button>');
-  return '<li class="blk'+(done?' done':'')+(b.id===curId?' now':'')+(b.info?' info':'')+'">'+time+ic+'<div><div class="bt">'+esc(b.title)+'</div><div class="bd">'+esc(b.det)+'</div><div class="meta">'+meta.join('')+'</div>'+(open&&b.more?'<div class="more">'+esc(b.more)+'</div>':'')+'</div>'+ctl+'</li>';
+  return '<li class="blk'+(done?' done':'')+(b.id===curId?' now':'')+(b.info?' info':'')+(b.bonus?' bonus':'')+'">'+time+ic+'<div><div class="bt">'+esc(b.title)+'</div><div class="bd">'+esc(b.det)+'</div><div class="meta">'+meta.join('')+'</div>'+(open&&b.more?'<div class="more">'+esc(b.more)+'</div>':'')+'</div>'+ctl+'</li>';
 }
 
 function vToday(){
@@ -572,7 +588,7 @@ function vToday(){
   let cur=null,nextCard='';
   if(vd===t){
     const nm=nowMin();
-    cur=list.find(b=>!b.info&&!isDone(b,st)&&b.t+Math.max(b.dur,5)>=nm)||null;
+    cur=list.find(b=>!b.info&&!b.bonus&&!isDone(b,st)&&b.t+Math.max(b.dur,5)>=nm)||null;
     if(cur){
       const isNow=cur.t<=nm,tt=TY[cur.ty];
       nextCard='<section class="panel lift next"><div class="row"><div class="ico c-'+tt[1]+'">'+svg(tt[0])+'</div><div style="min-width:0"><div class="eyebrow" style="margin-bottom:4px">'+(isNow?'Now':'Up next at '+hm(cur.t))+'</div><div class="nt">'+esc(cur.title)+'</div><p>'+esc(cur.det)+'</p></div></div>'+(cur.auto?'':'<div class="act"><button class="btn sm" data-act="chk" data-id="'+cur.id+'">Mark done</button></div>')+'</section>';
@@ -580,11 +596,10 @@ function vToday(){
       nextCard='<section class="panel lift next"><div class="eyebrow" style="margin-bottom:4px">'+(sc.pct>=70?'Nice work':'Nothing left for now')+'</div><div class="nt">'+(sc.pct>=70?'Day is in the bank':'Check the list below')+'</div><p>'+sc.done+' of '+sc.total+' done. '+(sc.pct>=70?'Lights out on time is the last win.':'Anything left can still be ticked off.')+'</p></section>';
     }
   }
-  const banner=vd!==t?'<div class="banner"><b>'+(vd<t?'Looking back at ':'Looking ahead to ')+fmtDate(vd)+'.</b> <button class="btn link" data-act="todayBtn">Back to today</button></div>':'';
+  const banner=vd!==t?'<div class="banner"><b>'+(vd<t?'Logging '+fmtDate(vd)+'. Ticks save to that day.':'Looking ahead to '+fmtDate(vd)+'.')+'</b> <button class="btn link" data-act="todayBtn">Back to today</button></div>':'';
   // water
-  const g=waterGoal(),w=st.water||0,pct=Math.min(100,Math.round(w/g*100));
-  const chips=list.filter(b=>b.auto).map(b=>'<span class="chip'+(w>=b.wcp?' on':'')+'">'+hm(b.t)+' · '+fmtL(b.wcp)+'</span>').join('');
-  const water='<section class="panel lift water"><div class="wtop"><div><div class="eyebrow" style="margin-bottom:6px">Water</div><div class="wnum">'+(w/1000).toFixed(2).replace(/0$/,'')+' <small>/ '+fmtL(g)+'</small></div></div><div class="wbtns"><button class="btn sm ghost" data-act="water" data-ml="-250" aria-label="Remove 250 ml">Undo</button><button class="btn sm" data-act="water" data-ml="250">+250 ml</button><button class="btn sm" data-act="water" data-ml="500">+500 ml</button></div></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g+'" aria-valuenow="'+w+'" aria-label="Water today"><i style="width:'+pct+'%"></i></div><div class="wcps">'+chips+'</div></section>';
+  const g=waterGoal(),hit=(st.water||0)>=g;
+  const water='<section class="panel lift water"><div class="wtop"><div><div class="eyebrow" style="margin-bottom:6px">Water</div><div class="wnum">'+fmtL(g)+' <small>a day</small></div></div><button class="btn'+(hit?' wdone':'')+'" data-act="water2" aria-pressed="'+hit+'">'+(hit?'✓ Done':'Tap when you hit '+fmtL(g))+'</button></div><p class="sub" style="margin-top:8px">'+(hit?'Habit kept.':'Aim for half by the time you leave work.')+'</p></section>';
   // timeline
   const rows=list.map(b=>blockRow(b,st,vd,cur&&cur.id)).join('');
   const tl='<section class="tl"><div class="tl-head"><h2>Your day</h2><div class="segs" role="group" aria-label="Day mode" style="min-width:210px"><button class="btn seg sm" data-act="mode" data-v="0" aria-pressed="'+(st.min?'false':'true')+'">Full day</button><button class="btn seg sm" data-act="mode" data-v="1" aria-pressed="'+(st.min?'true':'false')+'">Minimum</button></div></div>'
@@ -595,7 +610,7 @@ function vToday(){
   const sleepP='<section class="panel lift sleep"><h2 class="h3">Last night’s sleep</h2><div class="form"><div class="field"><label for="sl_bed">Went to bed</label><input id="sl_bed" type="time" value="'+esc(sl.bed)+'"></div><div class="field"><label for="sl_wake">Woke up</label><input id="sl_wake" type="time" value="'+esc(sl.wake)+'"></div></div><div class="sres">'+(hrs==null?'<span class="sub">Set both times to log it. Aim for 7 to 8 hours.</span>':'<b>'+Math.floor(hrs)+' h '+pad(Math.round((hrs%1)*60))+' min</b><span class="chip '+(hrs>=7?'green':'orange')+'">'+(hrs>=7?'Enough':'Short')+'</span>')+'</div></section>';
   const tag=P.kind==='work'?'Workday · out 9:00 to 20:00':P.label;
   return head(d.getDate()+' '+MON[d.getMonth()]+' · '+tag,DOW[d.getDay()],'<div class="bib"><small>Done</small>'+sc.pct+'%</div>')
-    +'<div class="strip">'+strip+'</div>'+banner+nextCard+water+dayBar(P)+tl+sleepP;
+    +'<div class="wknav"><button class="iconbtn" data-act="wkPrev" aria-label="Previous week">‹</button><div class="wklbl">'+fmtDate(sun)+' – '+fmtDate(addDays(sun,6))+'<small>Tap a day to tick it, even past ones</small></div><button class="iconbtn" data-act="wkNext" aria-label="Next week">›</button></div><div class="strip">'+strip+'</div>'+banner+nextCard+water+dayBar(P)+tl+sleepP;
 }
 
 /* ---- Eat ---- */
@@ -693,7 +708,8 @@ function vWeek(){
   const W=workoutFor(t);
   const rules=[
     ['Never miss twice','One skipped block is normal. The second in a row is where a habit turns into a new one.'],
-    ['A minimum day beats a zero day','Rough day? Switch to Minimum on the Today tab. Eight essentials still keep the streak.'],
+    ['Small evenings on purpose','After a 9:00 to 20:00 day the evening only needs dinner, night skin and lights out. Development, fun and reading are bonus.'],
+    ['A minimum day beats a zero day','Rough day? Switch to Minimum on the Today tab. The essentials still keep the streak.'],
     ['Same alarm, every day','Within one hour, including Friday and Saturday. It does more for your sleep than any gadget.'],
     ['Start in two minutes','Open the book, the course, the editor. You may stop after two minutes. You rarely will.'],
     ['Phone leaves the bed at 22:35','Charge it across the room. Reading takes its place.'],
@@ -702,7 +718,7 @@ function vWeek(){
   const settings='<section class="sec"><h2>Settings</h2><div class="form"><div class="field"><label for="s_w">Weight, kg</label><input id="s_w" type="number" inputmode="decimal" min="30" max="250" placeholder="optional" value="'+(s.weight||'')+'"></div><div class="field"><label for="s_h">Height, cm</label><input id="s_h" type="number" inputmode="decimal" min="100" max="250" placeholder="optional" value="'+(s.height||'')+'"></div><div class="field"><label for="s_wl">Water goal, litres</label><input id="s_wl" type="number" inputmode="decimal" step="0.25" min="1" max="6" placeholder="auto: '+(g/1000)+'" value="'+(s.waterL||'')+'"></div><div class="field"><label for="s_st">Workout start date</label><input id="s_st" type="date" value="'+esc(s.wkStart)+'"></div><div class="field full"><button class="btn" data-act="saveSettings">Save settings</button></div></div>'+bmiNote()+'<p class="note">Use the same start date as your workout app. It decides when the Wednesday easy run begins (week 5) and when Sunday adds the core circuit (week 9). '+(W.n<1?'Your plan has not started yet.':'You are in week '+W.w+' of 12.')+'</p><p style="margin-top:14px"><button class="btn ghost sm" data-act="clearToday">Clear today’s ticks</button></p><details class="acc" style="margin-top:14px"><summary>Backup and restore</summary><div class="bd2"><p class="sub">Your data lives on this phone. Copy a backup into Notes or Messages, or paste one here to restore it.</p><textarea id="bk" rows="4" aria-label="Backup text" style="margin-top:10px"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-act="bkCopy">Copy backup</button><button class="btn sm ghost" data-act="bkRestore">Restore from box</button></div></div></details><p class="sync" id="sync" style="margin-top:10px"></p></section>';
   return head('This week and beyond','Week')
    +'<section class="panel lift" style="padding:16px">'+stats+chartDays()+'</section>'
-   +'<section class="sec"><h2>Your week at a glance</h2><div class="tw"><table><thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Grow</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Sunday to Thursday are workdays. Friday is prep and rest, Saturday is your club run. Strength follows your workout app: A on Tuesday, B on Thursday. “Grow” is learn plus development time.</p></section>'
+   +'<section class="sec"><h2>Your week at a glance</h2><div class="tw"><table><thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Grow</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Sunday to Thursday are workdays. Friday is prep and rest, Saturday is your club run. Strength follows Base Build: A on Tuesday, B on Friday, easy run on Wednesday. “Grow” is learn plus development time.</p></section>'
    +'<section class="sec"><h2>Discipline rules</h2><ul class="rules">'+rules+'</ul></section>'
    +settings;
 }
@@ -732,6 +748,11 @@ document.addEventListener('click',e=>{
     persist();render();
   }
   else if(a==='exp'){ui.open[t.dataset.key]=!ui.open[t.dataset.key];render()}
+  else if(a==='water2'){
+    const x=ensureDay(vd),g=waterGoal(),hit=(x.water||0)>=g;
+    x.water=hit?0:g;persist();render();if(!hit)toast('Water done for '+(vd===today()?'today':fmtDate(vd)));
+  }
+  else if(a==='wkPrev'||a==='wkNext'){ui.viewDate=addDays(vd,a==='wkPrev'?-7:7);render()}
   else if(a==='water'){
     const x=ensureDay(vd),g=waterGoal(),before=x.water||0;
     x.water=Math.max(0,Math.min(6000,before+ +t.dataset.ml));
