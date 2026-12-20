@@ -430,7 +430,7 @@ const M={
  fun:'Fully off work. Series, gaming, friends, family. Guilt-free is the point: it keeps the rest of the routine sustainable.',
  read:'Paper or e-ink, warm light, phone charging across the room. Ten pages counts.',
  plan:'Write three things. Do the hardest one first at work. Everything else is a bonus.',
- mob:'Hips, hamstrings, chest and upper back, about 45 seconds each. Slow and easy.'
+ mob:'Your YouTube stretch routine or a short yoga flow both count. Hips, hamstrings, chest and upper back, about 45 seconds each, slow and easy. This is not a workout: the dumbbells are Tuesday and Friday.'
 };
 
 function planDay(date){
@@ -442,12 +442,12 @@ function planDay(date){
 
   if(dow<=4){
     let c=420;
-    if(W.kind==='easy'){
+    if(false){
       c=add('wake',c,5,'wake','Wake up + a glass of water','500 ml before anything else. Curtains open: daylight sets your body clock.',{core:1});
       c=add('move',c,W.min,'move','Easy run, '+W.min+' min','Conversation pace, under your easy heart-rate cap from the workout app. Walk if it climbs.',{sh:'Easy run '+W.min,more:'This is the midweek easy run from your workout plan. Log it in the workout app after.'});
     }else{
       c=add('wake',c,10,'wake','Wake up + a glass of water','500 ml before anything else. Curtains open: daylight sets your body clock.',{core:1});
-      c=add('move',c,10,'move','10-minute mobility','Loosen up before a long day out.',{sh:'Mobility 10',more:M.mob});
+      c=add('move',c,10,'move','10-minute stretch','Your YouTube stretches or yoga. Loosen up before a long day out.',{sh:'Mobility 10',more:M.mob});
     }
     c=add('skinAM',c,15,'skin','Shower + morning skin','Cleanse, moisturize, sunscreen. Sunscreen is the step that counts.',{core:1,more:M.skinAM});
     c=add('breakfast',c,25,'food','Breakfast with protein','Eggs, yogurt, labneh or ful. Protein now means fewer cravings tonight.',{core:1,more:M.breakfast});
@@ -461,13 +461,13 @@ function planDay(date){
     wc('w2',930,.7);
     add('snack',1020,15,'food','Protein snack + 10-minute walk','Keeps dinner from turning into a feast.',{more:M.snack});
     wc('w3',1110,.9);
-    const ev=['A','B','C'].includes(W.kind);
+    const ev=['A','B','C','easy'].includes(W.kind);
     let e=1200;
     if(ev){
       e=add('arrive',e,10,'home','Home: water + a light snack','Banana or dates with yogurt. A snack, not the meal.');
-      const nm=W.kind==='C'?'Core circuit, about 25 min':'Strength '+W.kind+', about 40 min';
-      const dd=W.kind==='A'?'Legs and push. Open your workout app for today’s sets.':W.kind==='B'?'Hinge, pull and core. Open your workout app for today’s sets.':'Conditioning finisher. Open your workout app for today’s circuit.';
-      e=add('workout',e,W.kind==='C'?25:40,'move',nm,dd,{sh:W.kind==='C'?'Core C 25':'Strength '+W.kind+' 40'});
+      const nm=W.kind==='easy'?'Easy run, '+W.min+' min':W.kind==='C'?'Core circuit, about 25 min':'Strength '+W.kind+', about 40 min';
+      const dd=W.kind==='easy'?'After work. Heart rate under 155, walk a minute whenever it goes over. Log it in Base Build.':W.kind==='A'?'Legs and push. Open your workout app for today’s sets.':W.kind==='B'?'Hinge, pull and core. Open your workout app for today’s sets.':'Conditioning finisher. Open your workout app for today’s circuit.';
+      e=add('workout',e,W.kind==='easy'?W.min:W.kind==='C'?25:40,W.kind==='easy'?'walk':'move',nm,dd,{sh:W.kind==='easy'?'Easy run '+W.min:W.kind==='C'?'Core C 25':'Strength '+W.kind+' 40'});
       e=add('shower',e,10,'home','Shower + cool down','Drink 500 ml.',{info:1});
       e=add('dinner',e,30,'food','Dinner: protein + carbs','Post-workout meal, moderate size.',{core:1,more:M.dinnerWk});
       e=add('dev',e,30,'dev','Bonus: development, 30 min','Only if you have energy. Training was tonight\u2019s main event.',{more:M.dev,bonus:1});
@@ -628,12 +628,25 @@ function vEat(){
    +targets
    +'<section class="sec"><h2>Your day of eating</h2><p class="sub" style="margin-bottom:6px">You are home at 20:00, so the goal is simple: eat well earlier, so dinner is calm.</p>'+timing+'<p class="note">Stop the big meal at least 2 hours before bed when you can. On strength nights keep it moderate. Last caffeine before 15:00: it lasts longer than it feels.</p></section>'
    +'<section class="sec"><h2>The plate</h2><ul class="dots"><li><b>Protein first.</b> A palm or two: chicken, kofta, fish, eggs, yogurt, beans.</li><li><b>Half vegetables.</b> Salad, roasted veg, soup.</li><li><b>A fist of carbs.</b> Baladi bread, rice, potato, oats. More after training.</li><li><b>A thumb of fat.</b> Olive oil, tahini, nuts.</li></ul></section>'
-   +'<section class="sec"><h2>Ideas that fit your kitchen</h2><p class="sub" style="margin-bottom:6px">Built around the air fryer and Egyptian staples.</p>'
-   +acc('Breakfast, 10 minutes',['<b>Eggs + ful</b> with whole-wheat baladi and cucumber.','<b>Greek yogurt bowl:</b> oats, banana, walnuts.','<b>Tuna or white-cheese sandwich</b> on baladi, tomato and greens.','<b>Air-fried taameya</b> patties, salad, tahini.'],true)
-   +acc('Lunch: buying at work',['<b>Grilled chicken, kofta or fish</b> with salad and tahini.','<b>Half the rice</b> or swap it for extra salad.','<b>Shawarma plate</b> with no fries and light sauce.','<b>Koshary:</b> small size, once a week, skip the extra fried onions.','<b>Water</b> or unsweetened tea, not soda.'],false)
-   +acc('Lunch: bringing from home',['<b>Air-fried chicken</b> + potato or rice + salad.','<b>Tuna + beans</b> wrap with vegetables.','<b>Molokhia with chicken</b> and a little rice.','<b>Lentil soup</b> + boiled eggs + baladi.'],false)
-   +acc('Snack, 17:00',['<b>Yogurt</b> + a fruit.','<b>Two boiled eggs</b> and a cucumber.','<b>Nuts</b>, about 30 g.','<b>Dates</b> (three) with a spoon of peanut butter.'],false)
-   +acc('Dinner, 20 minutes in the air fryer',['<b>Chicken thighs</b> or breast + roasted vegetables.','<b>Kofta patties</b> + salad + tahini.','<b>Fish fillet</b> + potatoes + lemon.','<b>Omelet</b> with vegetables + half a baladi.'],false)
+   +'<section class="sec"><h2>What you already eat</h2><p class="sub" style="margin-bottom:6px">Most of it is fine. The fix is mostly the sides.</p><ul class="dots">'
+   +'<li><b>Toast + 1 boiled egg:</b> good start, too little protein (about 8 g). Make it 2 eggs plus gebna areesh or yogurt.</li>'
+   +'<li><b>Ful sandwich:</b> good. Protein and fibre. Skip the fried bits on top.</li>'
+   +'<li><b>Omelet sandwich:</b> good, about 20 g protein.</li>'
+   +'<li><b>Bread + gebna areesh:</b> great. Areesh is one of the leanest proteins you can buy.</li>'
+   +'<li><b>Pasta + grilled chicken:</b> good, especially on workout days. Red sauce over cream.</li>'
+   +'<li><b>Shawarma:</b> fine as a plate or one sandwich with salad. Not two.</li>'
+   +'<li><b>Fries:</b> the one to cut. They turn a 600 kcal lunch into 1,000. Swap for salad or a second sandwich of ful.</li></ul></section>'
+   +'<section class="sec"><h2>Breakfast options</h2><p class="sub" style="margin-bottom:6px">Pick any one. Each is about 20 to 30 g of protein and under 10 minutes.</p>'
+   +acc('With eggs',['<b>2 boiled eggs + toast + gebna areesh</b>, cucumber, tomato.','<b>Omelet (2 to 3 eggs) with tomato and onion</b> + 1 baladi.','<b>Shakshuka</b> in a pan, 2 eggs, eat with half a baladi.','<b>Egg and cheese toast:</b> 2 slices, 2 eggs, a slice of light cheese.','<b>Boiled eggs + labneh + olives</b> with a small baladi.','<b>Egg muffins from the air fryer:</b> make 6 on Friday, eat 3 a morning.'],true)
+   +acc('No eggs',['<b>Ful medames</b> with olive oil, cumin, lemon + baladi.','<b>Gebna areesh + tomato + mint</b> in a whole-wheat baladi.','<b>Greek yogurt + oats + banana</b> + a spoon of honey.','<b>Tuna sandwich</b> on toast with lettuce and lemon.','<b>Labneh + cucumber + za\u2019atar</b> sandwich + a glass of milk.','<b>Peanut butter toast + banana + milk</b> (pre-workout friendly).'],false)
+   +acc('Grab on the way',['<b>Ful sandwich + taameya</b> (one, not three) from the corner shop.','<b>Two boiled eggs + a baladi</b> from home in a box.','<b>Yogurt cup + a banana</b> if you are running late.'],false)
+   +'</section>'
+   +'<section class="sec"><h2>Lunch options</h2><p class="sub" style="margin-bottom:6px">Aim for a palm or two of protein, salad, and a fist of carbs.</p>'
+   +acc('Buying near work',['<b>Shawarma plate</b> (chicken or meat) + salad + tahini, no fries.','<b>One shawarma sandwich + green salad</b>, not two sandwiches.','<b>Grilled chicken quarter + rice + salad.</b>','<b>Kofta plate + tahini + salad + 1 baladi.</b>','<b>Ful + omelet sandwich</b> (one of each), skip the fries.','<b>Pasta with grilled chicken</b>, red sauce, small to medium.','<b>Liver sandwich (kebda) x2</b> + salad.','<b>Hawawshi</b> (one) + salad: filling and high protein.','<b>Fish plate</b> (grilled) + rice + salad, if there is a fish place.','<b>Koshary</b>, small, once a week at most.','<b>Grilled chicken wrap</b> with lettuce and garlic sauce on the side.','<b>Tuna salad</b> from a sandwich shop + a baladi.'],true)
+   +acc('Bringing from home',['<b>Air-fried chicken + potato or rice + salad</b> (prep on Friday).','<b>Kofta from the air fryer + rice + yogurt.</b>','<b>Pasta + chicken + tomato sauce</b> in a box, cold or warmed.','<b>Tuna + beans + corn + rice</b> bowl with lemon.','<b>Lentil soup + 2 boiled eggs + baladi.</b>','<b>Molokhia + chicken + a little rice.</b>','<b>Chicken shawarma at home</b> in the air fryer + salad + tahini.','<b>Omelet + gebna areesh sandwich x2</b> + an apple.'],false)
+   +'</section>'
+   +'<section class="sec"><h2>Snack options</h2>'
+   +acc('Under 5 minutes',['<b>Yogurt + a fruit.</b>','<b>Two boiled eggs</b> and a cucumber.','<b>Nuts</b>, a handful.','<b>Dates</b> (three) + peanut butter.','<b>Milk or a protein drink</b> + a banana.'],false)
    +'</section>'
    +'<section class="sec"><h2>Swap, don’t suffer</h2><ul class="dots"><li><b>Soda or sweet juice</b> becomes water with lemon or sparkling water.</li><li><b>Fried</b> becomes grilled or air-fried.</li><li><b>White bread</b> becomes whole-wheat baladi.</li><li><b>Sugar in tea</b> drops to one teaspoon, then to half.</li><li><b>Late-night snacking</b> becomes tea and a fruit, then bed.</li></ul></section>'
    +'<section class="sec"><h2>Friday prep, 60 minutes</h2><ul class="dots"><li>Air-fry about 1 kg of chicken or kofta.</li><li>Boil six eggs.</li><li>Cook rice or potatoes for three days.</li><li>Wash and cut vegetables into boxes.</li><li>Portion five lunches so Sunday to Thursday needs no decisions.</li></ul><p class="note">General guidance for a healthy adult, not medical advice. If you have a health condition or allergy, check your plan with a doctor or dietitian.</p></section>';
@@ -718,7 +731,7 @@ function vWeek(){
   const settings='<section class="sec"><h2>Settings</h2><div class="form"><div class="field"><label for="s_w">Weight, kg</label><input id="s_w" type="number" inputmode="decimal" min="30" max="250" placeholder="optional" value="'+(s.weight||'')+'"></div><div class="field"><label for="s_h">Height, cm</label><input id="s_h" type="number" inputmode="decimal" min="100" max="250" placeholder="optional" value="'+(s.height||'')+'"></div><div class="field"><label for="s_wl">Water goal, litres</label><input id="s_wl" type="number" inputmode="decimal" step="0.25" min="1" max="6" placeholder="auto: '+(g/1000)+'" value="'+(s.waterL||'')+'"></div><div class="field"><label for="s_st">Workout start date</label><input id="s_st" type="date" value="'+esc(s.wkStart)+'"></div><div class="field full"><button class="btn" data-act="saveSettings">Save settings</button></div></div>'+bmiNote()+'<p class="note">Use the same start date as your workout app. It decides when the Wednesday easy run begins (week 5) and when Sunday adds the core circuit (week 9). '+(W.n<1?'Your plan has not started yet.':'You are in week '+W.w+' of 12.')+'</p><p style="margin-top:14px"><button class="btn ghost sm" data-act="clearToday">Clear today’s ticks</button></p><details class="acc" style="margin-top:14px"><summary>Backup and restore</summary><div class="bd2"><p class="sub">Your data lives on this phone. Copy a backup into Notes or Messages, or paste one here to restore it.</p><textarea id="bk" rows="4" aria-label="Backup text" style="margin-top:10px"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-act="bkCopy">Copy backup</button><button class="btn sm ghost" data-act="bkRestore">Restore from box</button></div></div></details><p class="sync" id="sync" style="margin-top:10px"></p></section>';
   return head('This week and beyond','Week')
    +'<section class="panel lift" style="padding:16px">'+stats+chartDays()+'</section>'
-   +'<section class="sec"><h2>Your week at a glance</h2><div class="tw"><table><thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Grow</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Sunday to Thursday are workdays. Friday is prep and rest, Saturday is your club run. Strength follows Base Build: A on Tuesday, B on Friday, easy run on Wednesday. “Grow” is learn plus development time.</p></section>'
+   +'<section class="sec"><h2>Your week at a glance</h2><div class="tw"><table><thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Grow</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Sunday to Thursday are workdays. Friday is prep and rest, Saturday is your club run. Strength follows Base Build: A on Tuesday, B on Friday, and the easy run on Wednesday after work. “Grow” is learn plus development time.</p></section>'
    +'<section class="sec"><h2>Discipline rules</h2><ul class="rules">'+rules+'</ul></section>'
    +settings;
 }
