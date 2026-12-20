@@ -403,6 +403,7 @@ function workoutFor(date){
   const n=Math.floor(diffDays(mondayOf(date),mondayOf(state.settings.wkStart))/7)+1;
   const w=Math.min(Math.max(n,1),12),ph=w<=4?1:w<=8?2:3;
   let kind='rest',min=0;
+  if(n>12)return {dow,n,w,ph,kind:'rest',min:0}; // gap between Block 1 and Block 2: rest
   if(dow===2)kind='A';
   else if(dow===4)kind='B';
   else if(dow===6){kind='long';min=SAT_MIN[w-1]}
